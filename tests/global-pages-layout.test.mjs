@@ -15,10 +15,16 @@ const chrome = process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Applic
 test('global pages retain a full body card and one aligned search field at wide and narrow widths', {skip:!existsSync(chrome)}, async () => {
   const root=await mkdtemp(join(tmpdir(),'liuli-pages-layout-'))
   try {
-    const require=createRequire(import.meta.url)
-    const primitiveRoot=dirname(require.resolve('@deepseek-ai/dsh-client-ui-primitives/package.json'))
-    const inputCss=await readFile(join(primitiveRoot,'lib/Input.module.css'),'utf8')
     const file=join(root,'check.html')
+    // 0.3.0：宿主 primitives 不再随包发布裸 Input.module.css（样式经 meta.stylesheets
+    // 由 renderer 安装，hash 顺序也翻转为 <hash>_<local>）。fixture 改为自带一份
+    // 等价的 Input 几何 stand-in（36px 高、图标 16px、圆角边框），只保留
+    // 本测试关注的布局事实；被测对象是琉璃自己的三条样式表，不是宿主 Input。
+    const inputCss=`
+      .inputWrap{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 10px;box-sizing:border-box}
+      .inputIcon{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;flex:none}
+      .inputWrap input{all:unset;display:block;width:100%;height:100%}
+    `
     // Match the target host's direct installedPanel and Input icon/wrap/input hierarchy.
     await writeFile(file,`<!doctype html><meta charset="utf-8"><style>
       body{margin:0;--liuli-dock-padding:8px;--liuli-window-radius:14px;--liuli-radius-sm:10px;--liuli-acrylic-rgb:40,45,50;--liuli-material-opacity:.55;--liuli-material-blur:blur(6px);--liuli-material-blur-strong:blur(12px);--liuli-noise:none;--dsw-alias-border-l1:rgba(255,255,255,.2);--dsw-alias-border-l2:rgba(255,255,255,.3)}
@@ -26,7 +32,7 @@ test('global pages retain a full body card and one aligned search field at wide 
       header{display:flex}.host_installedPanel{display:flex;flex-direction:column;gap:24px}
       [data-plugin-group]{height:110px}[data-testid='task-manager-page']{display:flex;width:970px}
       .host_listPane{flex:1;min-width:0}.host_pageContent{padding:24px;box-sizing:border-box}
-      .host_searchField{display:flex;align-items:center;height:36px;border:.5px solid;padding:0 10px}
+      .host_searchField{display:flex;align-items:center;border:.5px solid;padding:0 10px}
       .host_searchClear{flex:none;width:28px;height:28px;padding:0}
       ${inputCss}
       ${liuliCss.replace(/@import[^;]+;/g,'')}
@@ -34,7 +40,7 @@ test('global pages retain a full body card and one aligned search field at wide 
       ${officialMaterialGapsCss}
     </style>
     <section data-plugin-panel><header data-window-drag>Plugins</header><div class="host_installedPanel"><section data-plugin-group>Built in</section><section data-plugin-group>Installed</section></div></section>
-    <section data-testid="task-manager-page"><div class="host_listPane"><div class="host_pageContent"><div class="host_searchField"><span class="_wrap_14sgc_1"><span class="_icon_14sgc_16"><svg width="16" height="16"></svg></span><input class="_input_14sgc_25" type="search" placeholder="搜索自动化任务"></span><button class="host_searchClear" aria-label="清除">×</button></div></div></div></section>
+    <section data-testid="task-manager-page"><div class="host_listPane"><div class="host_pageContent"><div class="host_searchField"><span class="inputWrap"><span class="inputIcon"><svg width="16" height="16"></svg></span><input type="search" placeholder="搜索自动化任务"></span><button class="host_searchClear" aria-label="清除">×</button></div></div></div></section>
     <pre id="result"></pre><script>
       const body=document.querySelector('.host_installedPanel'), material=getComputedStyle(body,'::before');
       const card={background:material.backgroundColor,border:getComputedStyle(body).borderTopWidth,radius:getComputedStyle(body).borderTopLeftRadius,height:body.getBoundingClientRect().height};

@@ -16,7 +16,7 @@ import type {
 } from './compat.ts'
 import type { ChatSnapshot } from '@deepseek-ai/dsh-client-ui-chat/client'
 import type { JobsSnapshot } from '@deepseek-ai/dsh-api-job-controller/client'
-import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session/client'
+import type { SessionStatusSnapshot } from '@deepseek-ai/dsh-client-ui-session-status/client'
 import { ChatFlowView, ChatFlowPartial } from './chat-flow-view.tsx'
 import { LIULI_LS_KEY, liuliSettingsOf } from '../liuli-settings.ts'
 import { usePopupPresence } from './use-popup-presence.ts'

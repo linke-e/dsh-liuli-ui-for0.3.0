@@ -13,14 +13,15 @@
  * - `SessionFace` / `SessionListState` → `@deepseek-ai/dsh-api-session-controller/client`
  * - `ConversationNodeDefinition` / `ConversationLocation` / `ConversationNodeContext`
  *   → `@deepseek-ai/dsh-client-ui-conversation/client`
- * - `isAppendSurfaceEvent` → `@deepseek-ai/dsh-session/surface`（browser-safe 子路径）
+ * - `isAppendSurfaceEvent` → `@deepseek-ai/dsh-session/types`
+ *   （0.3.0 起 /surface 子路径并入包根与 /types；仍是 browser-safe 纯函数层）
  * - 旧 `ConversationSnapshot`（nodes/partial/running 顶层面板）→ `dsh-client-ui-chat/client`
  *   的 `ChatSnapshot`；对话内容在 `ChatSnapshot.legacy.nodes/partial`（兼容投影）。
  *
- * 注意：值导入（isAppendSurfaceEvent）经本模块会内联进插件 bundle——surface
- * 是纯函数层（INLINE_SAFE），无共享运行时身份，内联合法。
+ * 注意：值导入（isAppendSurfaceEvent）经本模块会内联进插件 bundle——types 层的
+ * 纯函数无共享运行时身份（INLINE_SAFE），内联合法。
  */
-import { isAppendSurfaceEvent } from '@deepseek-ai/dsh-session/surface'
+import { isAppendSurfaceEvent } from '@deepseek-ai/dsh-session/types'
 import type { Context } from '@deepseek-ai/cordis'
 import type {
   EngineStoreHandle,

@@ -1337,7 +1337,9 @@ export function DockShellFrame({ dockShell, hostLayout, slotLayout, useSessions,
   const renderPanelBody = (panel: PanelInstance): ReactNode => {
     switch (panel.type) {
       case REGION_SIDEBAR:
-        return renderSlot('sidebar', { collapsed: sidebarCollapsed, width: sidebarWidth })
+        // 0.3.0：SidebarOwnerProps 增必填 drawer/animating。琉璃 dock 面板里的
+        // 侧栏是常驻内联列：无抽屉形态，也不参与宿主帧层的轨道缓动。
+        return renderSlot('sidebar', { collapsed: sidebarCollapsed, width: sidebarWidth, drawer: false, animating: false })
       case REGION_CONVERSATION:
         // 0.1.7 的 main 是 keyed slot；官方插件页等全局面板通过
         // layout.selectPanel 切换 activePanelId，必须跟随该值渲染。

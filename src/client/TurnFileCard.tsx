@@ -19,9 +19,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ChatNode } from '@deepseek-ai/dsh-client-ui-chat/client'
 import type { ConversationLocation, ConversationNodeContext, ConversationNodeDefinition } from './compat.ts'
-// Type-only: pulls the SessionEvent augmentation that adds the code-dispatch
-// child-call lifecycle events (tool/code-dispatch-start / tool/code-dispatch).
-import type {} from '@deepseek-ai/dsh-tools/types'
+// Type-only: pulls the SessionEvent augmentation that adds the ptc 子调用
+// 生命周期事件（tool/ptc-dispatch-start / tool/ptc-dispatch）。
+// 0.3.0：声明从 dsh-tools/types 迁到 dsh-tool-registry-ptc（/client 转出 /types）。
+import type {} from '@deepseek-ai/dsh-tool-registry-ptc/client'
 import { isAppendSurfaceEvent, selectedSessionId } from './compat.ts'
 import type { PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
 import { requestReviewFile } from './review-bus.ts'

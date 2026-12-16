@@ -31,19 +31,19 @@ const CSS_VIRTUAL_SUFFIX = '.mjs'
  * (external) or a leak the purity gate rejects.
  * 2.0.4（0.1.2-alpha.1）：与上游对齐——util-crypto/util-workspace-path/token-meter
  * 进入内联白名单；dsh-scope 因 dsh-session 连锁依赖也需内联（上游 INLINE_SAFE
- * 列表里的 session 自身连锁会带进 scope）。session 的 /surface 子路径为纯函数层。
+ * 列表里的 session 自身连锁会带进 scope）。
+ * 0.3.0：session 的 /surface 子路径并入包根与 /types（仍为纯函数层，内联合法）。
  */
 export const INLINE_SAFE = /^@deepseek-ai\/dsh-(host-apiproxy|session|llm|tools|brand|util-crypto|util-workspace-path|scope)(\/|$)/
 
 /**
- * 停靠布局套件（ui-dockkit）：官方右侧栏以静态链接方式使用的**内部引擎**，
- * 无跨插件运行时身份需要共享（纯 TS 分裂树引擎 + React 组件，state in / intents out）。
- * 琉璃用它在官方 rightbar 席位里重建 dockable 布局（四边拖放 / 最多 4 格 / 浮窗），
- * 因此必须内联进 client bundle。
- * 注意：官方 README 明确标注该包导出「在任何版本都可能变化」——升级时需复核
- * LayoutState / LayoutOp / planner / DockIntents 的形状。
+ * 0.3.0 起 dockkit 不再内联：它已是宿主平台模块（PLATFORM_MODULES，
+ * immediately 动态 Client 行），require 经模块表解析到宿主那份实例——
+ * bundle 更小，且不再与宿主各持一份 dockkit.module.css。琉璃在官方 rightbar
+ * 席位里用它重建 dockable 布局（四边拖放 / 最多 4 格 / 浮窗）。官方 README
+ * 仍标注其导出「任何版本都可能变化」，升级时需复核 LayoutState / LayoutOp /
+ * planner / DockIntents 的形状。
  */
-const DOCKKIT_LIBRARY = /^@deepseek-ai\/dsh-client-ui-dockkit(\/|$)/
 
 /**
  * Vendored framework libraries: rescoped into @deepseek-ai, so the gate below
@@ -220,9 +220,8 @@ function clientConfig(id: string, entry: string): UserConfig {
       name: 'dsh-client-bundle-purity',
       resolveId(source: string) {
         if (!source.startsWith('@deepseek-ai/')) return null
-        if (CLIENT_EXTERNALS.includes(source)) return null // platform module: external wins
+        if (CLIENT_EXTERNALS.includes(source)) return null // platform module: external wins (dockkit 自 0.3.0 起同列)
         if (VENDORED_LIBRARY.test(source)) return null // vendored library: inline, no shared identity
-        if (DOCKKIT_LIBRARY.test(source)) return null // docking kit: inline engine (内部引擎，静态链接)
         if (INLINE_SAFE.test(source) || GENERATED_REMOTE.test(source)) return null // wire contribution: inline is the point
         throw new Error(
           `client bundle purity: "${source}" is not a platform module (CLIENT_EXTERNALS), an inline-safe wire layer, or a generated /remote contribution — `

@@ -48,11 +48,12 @@ DeepSeek Harness 的 **Material Design 3 × Fluent 2 融合主题**插件：动�
 
 ## 安装
 
-DSH 0.2.1-rc.5 用户可在官方「插件」页面输入 `dsh-liuli-ui-enhance@0.1.2` 安装。
+DSH 0.3.0-rc.2 用户可在官方「插件」页面输入 `dsh-liuli-ui-enhance@0.2.0` 安装
+（0.2.x 宿主请安装 0.1.2 线，`engines.dsh = >=0.3.0-rc.2` 会拒绝旧宿主激活）。
 官方安装器会管理依赖和 bundle 注册，无需运行本地安装脚本。也可使用官方 CLI：
 
 ```bash
-dsh plugin --profile desktop add dsh-liuli-ui-enhance@0.1.2
+dsh plugin --profile desktop add dsh-liuli-ui-enhance@0.2.0
 ```
 
 本地开发/调试时，需安装 [Node.js](https://nodejs.org) 20+ 与 [pnpm](https://pnpm.io/installation)，
@@ -73,6 +74,7 @@ node scripts/patch-official-window-controls.mjs --apply
 ## 文档
 
 - [功能详解](docs/features.md)
+- [DSH 0.3.0-rc.2 适配记录（React 19、dockkit 外置、验证）](docs/dsh-030-rc2-upgrade.md)
 - [DSH 0.2.1-rc.5 适配记录（事故、变更、验证）](docs/dsh-021-rc5-upgrade.md)
 - [并入官方右侧栏：迁移说明与自研 dock 外壳退役范围](docs/official-sidebar-migration.md)
 - [窗口顶栏为什么每次客户端更新后都会失效（含四种恢复方式）](docs/window-topbar-persistence.md)

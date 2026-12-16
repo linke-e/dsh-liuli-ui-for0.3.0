@@ -34,9 +34,38 @@ before(async () => {
   server = createServer(async (request, response) => {
     const name = request.url?.slice(1)
     if (name === 'react.js' || name === 'react-dom.js') {
+      // React 19 移除 UMD 构建，只剩 cjs/（内部 require('react') 并探测
+      // process.env.NODE_ENV）。包一层 IIFE：供给假 process 与 require，
+      // 把 module.exports 挂回 window.React / window.ReactDOM。
+      // createRoot/hydrateRoot 在 react-dom/client（单独的 cjs 文件，依赖
+      // 'react-dom' 与 'scheduler'），同样内联并入 window.ReactDOM。
       response.setHeader('Content-Type', 'text/javascript')
-      const pkg = name === 'react.js' ? 'react' : 'react-dom'
-      response.end(await readFile(new URL(`../node_modules/${pkg}/umd/${pkg}.development.js`, import.meta.url), 'utf8'))
+      const moduleShim = 'var module={exports:{}};var exports=module.exports;var process={env:{NODE_ENV:"development"}};'
+      if (name === 'react.js') {
+        const cjs = await readFile(new URL('../node_modules/react/cjs/react.development.js', import.meta.url), 'utf8')
+        response.end(`window.React=(function(){${moduleShim}${cjs}\nreturn module.exports;})();`)
+        return
+      }
+      const domCjs = await readFile(new URL('../node_modules/react-dom/cjs/react-dom.development.js', import.meta.url), 'utf8')
+      const clientCjs = await readFile(new URL('../node_modules/react-dom/cjs/react-dom-client.development.js', import.meta.url), 'utf8')
+      response.end(
+        'window.ReactDOM=(function(){' + moduleShim
+        + 'var __q=[];var __qid=0;'
+        + 'var scheduler={'
+        + 'unstable_scheduleCallback:function(p,fn){var e={id:++__qid,fn:fn};__q.push(e);setTimeout(function(){var i=__q.findIndex(function(x){return x.id===e.id});if(i>=0){__q.splice(i,1);fn();}},0);return e},'
+        + 'unstable_cancelCallback:function(e){var i=__q.findIndex(function(x){return x.id===e.id});if(i>=0)__q.splice(i,1)},'
+        + 'unstable_shouldYield:function(){return false},unstable_requestPaint:function(){},unstable_now:function(){return performance.now()},'
+        + 'unstable_continueExecution:function(){},unstable_pauseExecution:function(){},unstable_getFirstCallbackNode:function(){return __q[0]||null},'
+        + 'unstable_ImmediatePriority:1,unstable_UserBlockingPriority:2,unstable_NormalPriority:3,unstable_LowPriority:4,unstable_IdlePriority:5};'
+        + 'var require=function(name){'
+        + 'if(name==="react")return window.React;'
+        + 'if(name==="react-dom")return window.__reactDomCore;'
+        + 'if(name==="scheduler")return scheduler;'
+        + 'return undefined};'
+        + domCjs + '\nwindow.__reactDomCore=module.exports;\n'
+        + clientCjs + '\nObject.assign(window.__reactDomCore,module.exports);'
+        + '\nreturn window.__reactDomCore;})();',
+      )
       return
     }
     if (name === 'font-primitives.js') {

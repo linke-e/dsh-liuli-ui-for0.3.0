@@ -21,6 +21,13 @@ import type { SessionId } from '@deepseek-ai/dsh-session/types'
 // Type-only: pulls the ISessions/sessions service merge (ctx.sessions).
 import type {} from '@deepseek-ai/dsh-api-session-controller/client'
 import type {} from '@deepseek-ai/dsh-api-workspace-controller/client'
+// Type-only: pulls the generated desktopFiles remote namespace face
+// (0.3.0：`remote.session.openWorkspacePath` 移除，开本机路径改走
+// `remote.desktopFiles.open`；web-app bundle 常驻行，自定义最小组合可能缺席)。
+import type {} from '@deepseek-ai/dsh-api-workspace-files/remote'
+// Type-only: 0.3.0 起实现迁到 dsh-client-ui-session-status（仍合并进
+// uiSession.sessionStatus），SessionStatusSnapshot 类型也从这里取。
+import type {} from '@deepseek-ai/dsh-client-ui-session-status/client'
 // Type-only: pulls the forwarded remote event vocabulary for ctx.remote.$on.
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type { BoundActions } from '@deepseek-ai/dsh-client-ui-slots'
@@ -186,7 +193,17 @@ function officialRightbarSeatEnabled(slotLayout: SlotLayoutMode): boolean {
  *  connection 不再持有 .api（remote 调用经 ctx.remote.*；modelDirectories 供额度层订阅）。
  *  注意：包级 boot 图依赖（package.json dsh.client.inject）不含 ui-layout / ui-conversation，
  *  避免 advanced 模式下 ui-layout 条目缺席造成的启动图死锁。 */
-export const inject = ['slots', 'locale', 'theme', 'layout', 'sessions', 'workspaces', 'uiWorkspace', 'uiSession', 'jobs', 'conversation', 'uiConversation', 'inputTriggers', 'remote', 'remote.llm', 'remote.settings', 'remote.session', 'modelDirectories']
+export const inject = ['slots', 'locale', 'theme', 'layout', 'sessions', 'workspaces', 'uiWorkspace', 'uiSession', 'uiSession.sessionStatus', 'jobs', 'conversation', 'uiConversation', 'inputTriggers', 'remote', 'remote.llm', 'remote.settings', 'remote.session', 'modelDirectories']
+
+/** 0.3.0：`remote.session.openWorkspacePath` 移除，开本机路径改走
+ *  `remote.desktopFiles.open`（dsh-api-workspace-files）。该行是 web-app bundle
+ *  常驻成员，但刻意不进包级 inject（自定义最小组合可能缺席，与 ui-layout 同理），
+ *  缺席时静默放弃——文件卡片上的「系统打开」按钮在不支持的环境无操作。 */
+function openHostPath(ctx: Context, path: string): void {
+  const open = ctx.remote.desktopFiles?.open.bind(ctx.remote.desktopFiles)
+  if (open === undefined) return
+  void open({ path }).catch(() => { /* 宿主桌面打开失败不阻塞界面 */ })
+}
 
 /** 宽边模式样式：对话信息区在宽屏下撑满可用宽度（提高左右空间利用率）。 */
 const WIDE_MODE_CSS = [
@@ -1375,6 +1392,8 @@ export function apply(ctx: ClientContext): void {
     sessionList: ctx.sessions.list,
     jobs: ctx.jobs.state,
     watchJobs: id => ctx.jobs.watchRows(id as SessionId),
+    // 0.3.0：sessionStatus 的实现在新包 dsh-client-ui-session-status，
+    // 但服务仍合并进 uiSession（ctx.uiSession.sessionStatus，注入 uiSession）。
     sessionStatus: ctx.uiSession.sessionStatus,
     getSessionFace: id => ctx.sessions.binding(id as SessionId)?.session,
     // 2.0.4：Chat 内容快照经 uiConversation.binding(id).target('chat') 解析
@@ -1420,9 +1439,9 @@ export function apply(ctx: ClientContext): void {
   // 不碰 cordis；文件入聊天 / 系统打开 / sidePane 数据面经此桥到达宿主服务）。
   setDockHostBridge({
     addFileToChat: insertFileReference,
-    // 2.0.4：workspaces.openPath 移除，改走 remote.session.openWorkspacePath
-    //（会话 cwd 归宿主解析；path 为绝对路径时原样透传）。
-    openPath: (path: string) => { void ctx.remote.session.openWorkspacePath({ path }) },
+    // 0.3.0：开本机路径统一走 openHostPath（remote.desktopFiles.open，
+    // 宿主校验路径后交给原生关联程序；path 为绝对路径时原样透传）。
+    openPath: (path: string) => { openHostPath(ctx, path) },
     sidePaneHost,
   })
 
@@ -1474,7 +1493,7 @@ export function apply(ctx: ClientContext): void {
     // 于是拿到官方收窄掉的能力：四边落区（含上下分栏）与最多 4 格（官方是左右 2 格）。
     // 详见 liuli-dock-surface.tsx 顶部注释与 docs/official-sidebar-migration.md。
     ctx.effect(() => registerLiuliDockSurface(ctx, {
-      openPath: (path: string) => { void ctx.remote.session.openWorkspacePath({ path }) },
+      openPath: (path: string) => { openHostPath(ctx, path) },
       sidePaneHost,
       // 宿主 details 列的展开状态：右栏 dock 的初始/同步依据（帧层按它给列宽）。
       detailsShown: () => {
@@ -1534,7 +1553,7 @@ export function apply(ctx: ClientContext): void {
           detailsOps.close()
         },
         insertElement,
-        openPath: (path: string) => { void ctx.remote.session.openWorkspacePath({ path }) },
+        openPath: (path: string) => { openHostPath(ctx, path) },
         // 2.0.4：startSession/pickDirectory 移到 uiWorkspace；create 仍在 workspaces。
         startSession: () => { ctx.uiWorkspace.startSession() },
         pickDirectory: async () => {
@@ -2232,7 +2251,7 @@ export function apply(ctx: ClientContext): void {
       'dsh-liuli-ui-enhance: official rightbar panel driver listeners',
     )
     startLiuliSidebarTabs(ctx, {
-      openPath: (path: string) => { void ctx.remote.session.openWorkspacePath({ path }) },
+      openPath: (path: string) => { openHostPath(ctx, path) },
       sidePaneHost,
     })
   }
