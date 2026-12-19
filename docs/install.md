@@ -19,22 +19,28 @@
 > 社区客户端 / 旧 `2.0.x` 布局才用 `pnpm patch:desktop`（改 `electron-runtime-*.js` 的旧机制），
 > 那条路径在官方 0.2.x 上找不到目标文件，脚本会直接拒绝并提示改用上面的命令。
 >
-### 官方插件安装
+### 官方插件安装（fork 线）
 
-本轮产物 `0.2.0-rc.1` 适配 DSH **0.3.0-rc.2**（`engines.dsh = >=0.3.0-rc.2`：宿主只认这一个字段，
+本 fork（0.2.0-rc.2）适配 DSH **0.3.0-rc.2 ~ rc.4**（`engines.dsh = >=0.3.0-rc.2`：宿主只认这一个字段，
 范围写法让官方再升 `0.3.x` 及以后时不会整包被拒激活；代价是未来大改版可能部分功能失效，
-但能加载、主题还在、能在设置里关掉。0.2.x 宿主请改装 0.1.2 线）。在官方「插件」页面输入
-`dsh-liuli-ui-enhance@0.2.0` 安装，或通过官方 CLI 执行：
+但能加载、主题还在、能在设置里关掉。0.2.x 宿主请改装上游的 0.1.2 线）。
+
+npm 上的 `dsh-liuli-ui-enhance` 包名归上游作者所有，**本 fork 不发布 npm**——
+`dsh-liuli-ui-enhance@<版本>` 形式指向的是上游 0.1.x 线，不是本 fork。fork 的便携安装途径：
 
 ```bash
-dsh plugin --profile desktop add dsh-liuli-ui-enhance@0.2.0
+# 方式一：Release tgz（推荐，零构建）——到 Releases 页下载 *.tgz 后
+dsh plugin --profile desktop add <路径>\dsh-liuli-ui-enhance-0.2.0-rc.2.tgz
+
+# 方式二：GitHub 源码直装（需 Node 20+ 与 pnpm；pnpm 询问构建脚本（prepare）时选允许）
+dsh plugin --profile desktop add https://github.com/linke-e/dsh-liuli-ui-for0.3.0
 ```
 
+或在客户端「插件」页 →「添加插件」填入仓库地址 / 选择 `.tgz` 文件。
 官方安装器会管理依赖和 `dsh.profile.bundles` 注册；不需要再运行本仓库的安装脚本。
-旧版 0.1.2 面向 0.2.x DSH，安装时应检查宿主与插件的兼容版本。
 
-官方安装器也支持 GitHub 和 `.tgz`。GitHub 源码安装需要构建产物，pnpm 可能要求用户允许
-`prepare` 构建脚本；npm 包已包含编译好的 `lib/`，适合普通用户直接安装。
+官方安装器也支持 GitHub 和 `.tgz`。GitHub 源码安装需要现场构建，pnpm 可能要求用户允许
+`prepare` 构建脚本；Release 的 `.tgz` 资产已包含编译好的 `lib/`，适合普通用户直接安装。
 
 ### 本地开发安装
 

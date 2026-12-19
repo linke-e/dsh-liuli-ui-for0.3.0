@@ -1,21 +1,22 @@
-# 琉璃 · dsh-liuli-ui-enhance
+# 琉璃 · dsh-liuli-ui-enhance（0.3.0 适配 fork）
 
 <div align="center">
 
-[GitHub](https://github.com/LilycleHeart/dsh-liuli-ui-enhance) ｜ [简体中文](README.md) ｜ [English](README_EN.md)
+[Fork 仓库](https://github.com/linke-e/dsh-liuli-ui-for0.3.0) ｜ [上游原仓库](https://github.com/LilycleHeart/dsh-liuli-ui-enhance) ｜ [简体中文](README.md) ｜ [English](README_EN.md)
 
 <br>
 
-<img src="https://img.shields.io/npm/v/dsh-liuli-ui-enhance.svg" alt="npm version">
+<img src="https://img.shields.io/badge/DSH-0.3.0--rc.2%20~%20rc.4-blue.svg" alt="DSH compatibility">
 <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="license">
 <img src="https://img.shields.io/badge/TypeScript-strict-3178c6.svg" alt="TypeScript">
-<img src="https://img.shields.io/badge/React-18-61dafb.svg" alt="React">
+<img src="https://img.shields.io/badge/React-19-61dafb.svg" alt="React">
 <img src="https://img.shields.io/badge/ESM-yes-yellow.svg" alt="ESM">
 
 <br>
 <br>
 
 DeepSeek Harness 的 **Material Design 3 × Fluent 2 融合主题**插件：动态取色、壁纸磨砂、声纹可视化。
+本 fork 将上游 0.1.2 线（DSH 0.2.x）适配到 **DSH 0.3.0**（React 19 客户端运行时）。
 
 </div>
 
@@ -48,21 +49,50 @@ DeepSeek Harness 的 **Material Design 3 × Fluent 2 融合主题**插件：动�
 
 ## 安装
 
-DSH 0.3.0-rc.2 用户可在官方「插件」页面输入 `dsh-liuli-ui-enhance@0.2.0` 安装
-（0.2.x 宿主请安装 0.1.2 线，`engines.dsh = >=0.3.0-rc.2` 会拒绝旧宿主激活）。
-官方安装器会管理依赖和 bundle 注册，无需运行本地安装脚本。也可使用官方 CLI：
+**兼容宿主**：DSH **0.3.0-rc.2 ~ rc.4**（`engines.dsh = >=0.3.0-rc.2`，rc.3 / rc.4 已实测）。
+0.2.x 宿主请安装上游的 0.1.2 线，本 fork 在旧宿主上会被拒绝激活。
+
+> npm 上的 `dsh-liuli-ui-enhance` 包名归上游作者所有，本 fork 不发布 npm；
+> 便携安装走下面的 GitHub / Release 途径。
+
+### 便携安装（本 fork，无需本地构建环境）
+
+**方式一 · Release tgz（推荐，零构建）**：到本仓库的
+[Releases](https://github.com/linke-e/dsh-liuli-ui-for0.3.0/releases) 页下载 `*.tgz`，
+然后任选其一：
 
 ```bash
-dsh plugin --profile desktop add dsh-liuli-ui-enhance@0.2.0
+# 官方 CLI（把 <profile> 换成你的 profile，如 desktop / web）
+dsh plugin --profile <profile> add D:\下载\dsh-liuli-ui-enhance-0.2.0-rc.2.tgz
 ```
 
-本地开发/调试时，需安装 [Node.js](https://nodejs.org) 20+ 与 [pnpm](https://pnpm.io/installation)，
+或在客户端「插件」页 →「添加插件」→ 选择该 `.tgz` 文件。
+官方安装器会管理依赖和 bundle 注册，装完重启客户端生效。
+
+**方式二 · GitHub 源码直装**：插件页「添加插件」填入仓库地址，或：
+
+```bash
+dsh plugin --profile <profile> add https://github.com/linke-e/dsh-liuli-ui-for0.3.0
+```
+
+源码安装需要现场构建：pnpm 询问是否允许构建脚本（`prepare`）时选**允许**，
+并确保装有 Node.js 20+ 与 pnpm。没有构建环境时用方式一。
+
+**方式三 · 已登录的 DeepSeek 账号 + 插件市场**：如果自定义插件索引里有本 fork，
+可直接在插件页点装（配置方法见客户端「插件」页的「自定义插件索引」）。
+
+装完重启客户端；可选的窗口顶栏补丁（无边框窗口）见
+[docs/install.md](docs/install.md) 的「窗口顶栏补丁」一节。
+
+### 本地开发
+
+需 [Node.js](https://nodejs.org) 20+ 与 [pnpm](https://pnpm.io/installation)，
 并启动过一次 DSH Desktop（首次启动会生成 `~/.dsh/profiles/desktop`）：
 
 ```bash
 pnpm install            # 首次：安装依赖并构建 lib/（install:desktop 也会自动补这步）
 pnpm install:desktop
-# 0.2.1+ 的窗口顶栏补丁：先预检，再「完全退出客户端（含托盘）」后 --apply，然后重新启动
+# 窗口顶栏补丁：先预检，再「完全退出客户端（含托盘）」后 --apply，然后重新启动
 node scripts/patch-official-window-controls.mjs --check
 node scripts/patch-official-window-controls.mjs --apply
 # 也可以不退出：客户端内 悬浮球 →「修复窗口顶栏」/ 设置 → 功能 →「立即打补丁」，重启后生效
@@ -74,7 +104,7 @@ node scripts/patch-official-window-controls.mjs --apply
 ## 文档
 
 - [功能详解](docs/features.md)
-- [DSH 0.3.0-rc.2 适配记录（React 19、dockkit 外置、验证）](docs/dsh-030-rc2-upgrade.md)
+- [DSH 0.3.0 适配记录（React 19、dockkit 外置、rc.2→rc.4、验证）](docs/dsh-030-rc2-upgrade.md)
 - [DSH 0.2.1-rc.5 适配记录（事故、变更、验证）](docs/dsh-021-rc5-upgrade.md)
 - [并入官方右侧栏：迁移说明与自研 dock 外壳退役范围](docs/official-sidebar-migration.md)
 - [窗口顶栏为什么每次客户端更新后都会失效（含四种恢复方式）](docs/window-topbar-persistence.md)

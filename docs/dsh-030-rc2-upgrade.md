@@ -110,6 +110,22 @@ session remote 不再有该 action。0.3.0 的等价物是 `dsh-api-workspace-fi
   **已知的降级点**：前缀式碎片（如 `[class*="_crumbSeg"]`）在宿主类名变长时会失配——
   这些是装饰性增强钩子，失效即回退官方形态，不破坏功能。
 
+## 0.3.0-rc.4（0.2.0-rc.2，2026-12-19）
+
+rc.3 / rc.4 **没有任何升级指南**（无文档化破坏性变更）。逐包 diff 确认：琉璃依赖的
+ui-slots / ui-primitives / ui-dockkit / ui-session-status / workspace-files /
+web/src/platform.ts / app-boot 的 plugin-compatibility 在 rc.2 → rc.4 之间
+**只有 package.json 版本号变化**，逻辑零改动。适配内容是纯声明升级：
+
+- 全部 `@deepseek-ai/dsh-*` 依赖 `0.3.0-rc.2` → `0.3.0-rc.4`；
+- 底座对齐 rc.4 的 vendor 版本：cordis `~4.2.1`、schemastery `~3.20.1`（cosmokit 1.10.1 传递）；
+- `dsh.compatibility.dsh` → `0.3.0-rc.4`，`dshReleases` 增补 rc.3 / rc.4；
+- 插件版本 `0.1.2-rc.39` 线之后：`0.2.0-rc.2`。
+
+验证：tsc 0 错误、72/72 测试通过；本地 `web` profile @ 0.3.0-rc.4 实机
+（`__DSH_BOOT__.release = 0.3.0-rc.4`）：琉璃在启动图、24 个样式标签挂载、
+插件页无异常、dock shell 正常。
+
 ## 测试适配（非功能变更）
 
 - `global-pages-layout`：宿主 primitives 不再随包发布裸 `Input.module.css`
